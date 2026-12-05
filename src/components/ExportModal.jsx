@@ -4,7 +4,8 @@ import { useApp } from '../lib/store'
 import { NONE_ID, availableKinds, buildReport, presetRange, reportFileStem } from '../lib/exporter'
 import { XLSX_MIME, buildXlsx } from '../lib/xlsx'
 import { buildReportPdf } from '../lib/exportPdf'
-import { shareOrDownloadFile } from '../lib/pdfKit'
+import { canShareFiles, shareFiles, shareOrDownloadFile } from '../lib/pdfKit'
+import { csvFiles } from '../lib/csv'
 import { Modal } from './ui'
 
 const PERIODS = [['month', 'This month'], ['last', 'Last month'], ['year', 'This year'], ['all', 'All time'], ['custom', 'Custom']]
@@ -47,10 +48,21 @@ export default function ExportModal({ initial = {}, onClose }) {
     })
   const catChip = (c) => <button key={c.id} type="button" aria-pressed={!!cats?.includes(c.id)} className={`chip ${cats?.includes(c.id) ? 'on' : ''}`} onClick={() => toggleCat(c.id)}>{c.icon} {c.name}</button>
 
+  // Chrome on Android won't share .xlsx from a web app (it allows PDF, CSV, images, text…). Share then sends CSV files.
+  const xlsxShareable = useMemo(() => canShareFiles([new File([''], 'a.xlsx', { type: XLSX_MIME })]), [])
+  const shareAsCsv = format === 'xlsx' && !xlsxShareable
+
   const run = async (share) => {
     setBusy(share ? 'share' : 'download')
     setMsg('')
     try {
+      if (share && shareAsCsv) {
+        const files = csvFiles(report.sections, reportFileStem(sel)).map((f) => new File([f.text], f.name, { type: 'text/csv' }))
+        const r = await shareFiles(files, 'PocketZen export')
+        if (r === 'shared') return setMsg(`Shared ${files.length} CSV file${files.length > 1 ? 's' : ''}. Excel and Google Sheets open CSV files.`)
+        if (r === 'cancelled') return
+        // this phone can't share files at all: save the workbook instead
+      }
       const blob = format === 'xlsx' ? new Blob([buildXlsx(report.sections, report.meta)], { type: XLSX_MIME }) : await buildReportPdf(report.sections, report.meta)
       const r = await shareOrDownloadFile(blob, `${reportFileStem(sel)}.${format}`, { share })
       setMsg(r === 'shared' ? 'Shared.' : r === 'downloaded' ? `Saved ${reportFileStem(sel)}.${format} to your downloads.` : '')
@@ -69,7 +81,7 @@ export default function ExportModal({ initial = {}, onClose }) {
           {msg && <div className="note-box" role="status">{msg}</div>}
           <div className="row">
             <button className="btn primary" style={{ flex: 1 }} disabled={!!busy || empty} onClick={() => run(false)}><FileDown size={16} /> {busy === 'download' ? 'Preparing…' : 'Download'}</button>
-            {typeof navigator !== 'undefined' && navigator.share && <button className="btn ghost" style={{ flex: 1 }} disabled={!!busy || empty} onClick={() => run(true)}><Share2 size={16} /> {busy === 'share' ? 'Preparing…' : 'Share'}</button>}
+            {typeof navigator !== 'undefined' && navigator.share && <button className="btn ghost" style={{ flex: 1 }} disabled={!!busy || empty} onClick={() => run(true)}><Share2 size={16} /> {busy === 'share' ? 'Preparing…' : shareAsCsv ? 'Share as CSV' : 'Share'}</button>}
           </div>
         </div>
       }>
@@ -113,7 +125,7 @@ export default function ExportModal({ initial = {}, onClose }) {
             <button className={format === 'xlsx' ? 'on' : ''} onClick={() => setFormat('xlsx')}><FileSpreadsheet size={15} style={{ verticalAlign: '-3px' }} /> Excel</button>
             <button className={format === 'pdf' ? 'on' : ''} onClick={() => setFormat('pdf')}><FileText size={15} style={{ verticalAlign: '-3px' }} /> PDF</button>
           </div>
-          <span className="muted" style={{ fontSize: 11.5 }}>{format === 'xlsx' ? 'An .xlsx workbook with one sheet per item. Opens in Excel, Google Sheets and phone spreadsheet apps.' : 'A formatted report with one table per item, ready to print or share.'}</span>
+          <span className="muted" style={{ fontSize: 11.5 }}>{format === 'xlsx' ? `An .xlsx workbook with one sheet per item. Opens in Excel, Google Sheets and phone spreadsheet apps.${shareAsCsv && typeof navigator !== 'undefined' && navigator.share ? ' Your browser cannot share .xlsx files, so Share sends CSV files (one per item) that Excel opens. Download gives the .xlsx workbook.' : ''}` : 'A formatted report with one table per item, ready to print or share.'}</span>
         </div>
 
         <div className={`note-box ${empty ? 'warn' : ''}`} role="status">

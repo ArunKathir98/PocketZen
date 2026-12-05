@@ -1,11 +1,10 @@
 import { useMemo, useState } from 'react'
-import { FileDown, FileSpreadsheet, FileText, Share2 } from 'lucide-react'
+import { FileDown, FileSpreadsheet, FileText } from 'lucide-react'
 import { useApp } from '../lib/store'
 import { NONE_ID, availableKinds, buildReport, presetRange, reportFileStem } from '../lib/exporter'
 import { XLSX_MIME, buildXlsx } from '../lib/xlsx'
 import { buildReportPdf } from '../lib/exportPdf'
-import { canShareFiles, shareFiles, shareOrDownloadFile } from '../lib/pdfKit'
-import { csvFiles } from '../lib/csv'
+import { downloadFile } from '../lib/pdfKit'
 import { Modal } from './ui'
 
 const PERIODS = [['month', 'This month'], ['last', 'Last month'], ['year', 'This year'], ['all', 'All time'], ['custom', 'Custom']]
@@ -14,7 +13,8 @@ const same = (a, b) => (!a && !b) || (a && b && a.from === b.from && a.to === b.
 /** Pick what to export (several things at once), which categories, the period and the file type. */
 export default function ExportModal({ initial = {}, onClose }) {
   const { data, isLocal } = useApp()
-  const kinds = useMemo(() => availableKinds(data, isLocal), [data, isLocal])
+  // opened from one account: only the kinds that can be limited to an account are offered
+  const kinds = useMemo(() => availableKinds(data, isLocal).filter((k) => !initial.accountId || ['expense', 'income', 'transfer', 'categories', 'accounts'].includes(k.id)), [data, isLocal]) // eslint-disable-line react-hooks/exhaustive-deps
   const [picked, setPicked] = useState(() => {
     const want = (initial.kinds || ['expense', 'income']).filter((id) => kinds.some((k) => k.id === id))
     return want.length ? want : [kinds[0].id]
@@ -25,12 +25,15 @@ export default function ExportModal({ initial = {}, onClose }) {
   })
   const [custom, setCustom] = useState(() => ({ from: initial.range?.from || presetRange('month').from, to: initial.range?.to || presetRange('month').to }))
   const [cats, setCats] = useState(null) // null = all categories
+  const [accountId, setAccountId] = useState(initial.accountId || null) // null = every account
+  const account = data.accounts.find((a) => a.id === accountId)
   const [format, setFormat] = useState('xlsx')
-  const [busy, setBusy] = useState('')
+  const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
 
   const range = period === 'custom' ? (custom.from <= custom.to ? custom : { from: custom.to, to: custom.from }) : presetRange(period)
-  const sel = useMemo(() => ({ kinds: picked, range, categoryIds: cats }), [picked, period, custom, cats]) // eslint-disable-line react-hooks/exhaustive-deps
+  const sel = useMemo(() => ({ kinds: picked, range, categoryIds: cats, accountId }), [picked, period, custom, cats, accountId]) // eslint-disable-line react-hooks/exhaustive-deps
+  const stem = reportFileStem(sel, new Date(), account ? account.name.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') : '')
   const report = useMemo(() => buildReport(data, sel), [data, sel])
 
   const info = (id) => kinds.find((k) => k.id === id)
@@ -48,28 +51,17 @@ export default function ExportModal({ initial = {}, onClose }) {
     })
   const catChip = (c) => <button key={c.id} type="button" aria-pressed={!!cats?.includes(c.id)} className={`chip ${cats?.includes(c.id) ? 'on' : ''}`} onClick={() => toggleCat(c.id)}>{c.icon} {c.name}</button>
 
-  // Chrome on Android won't share .xlsx from a web app (it allows PDF, CSV, images, text…). Share then sends CSV files.
-  const xlsxShareable = useMemo(() => canShareFiles([new File([''], 'a.xlsx', { type: XLSX_MIME })]), [])
-  const shareAsCsv = format === 'xlsx' && !xlsxShareable
-
-  const run = async (share) => {
-    setBusy(share ? 'share' : 'download')
+  const run = async () => {
+    setBusy(true)
     setMsg('')
     try {
-      if (share && shareAsCsv) {
-        const files = csvFiles(report.sections, reportFileStem(sel)).map((f) => new File([f.text], f.name, { type: 'text/csv' }))
-        const r = await shareFiles(files, 'PocketZen export')
-        if (r === 'shared') return setMsg(`Shared ${files.length} CSV file${files.length > 1 ? 's' : ''}. Excel and Google Sheets open CSV files.`)
-        if (r === 'cancelled') return
-        // this phone can't share files at all: save the workbook instead
-      }
       const blob = format === 'xlsx' ? new Blob([buildXlsx(report.sections, report.meta)], { type: XLSX_MIME }) : await buildReportPdf(report.sections, report.meta)
-      const r = await shareOrDownloadFile(blob, `${reportFileStem(sel)}.${format}`, { share })
-      setMsg(r === 'shared' ? 'Shared.' : r === 'downloaded' ? `Saved ${reportFileStem(sel)}.${format} to your downloads.` : '')
+      downloadFile(blob, `${stem}.${format}`)
+      setMsg(`Saved ${stem}.${format} to your downloads.`)
     } catch {
       setMsg('Could not create the file. Please try again.')
     } finally {
-      setBusy('')
+      setBusy(false)
     }
   }
 
@@ -79,13 +71,16 @@ export default function ExportModal({ initial = {}, onClose }) {
       footer={
         <div className="stack" style={{ gap: 8 }}>
           {msg && <div className="note-box" role="status">{msg}</div>}
-          <div className="row">
-            <button className="btn primary" style={{ flex: 1 }} disabled={!!busy || empty} onClick={() => run(false)}><FileDown size={16} /> {busy === 'download' ? 'Preparing…' : 'Download'}</button>
-            {typeof navigator !== 'undefined' && navigator.share && <button className="btn ghost" style={{ flex: 1 }} disabled={!!busy || empty} onClick={() => run(true)}><Share2 size={16} /> {busy === 'share' ? 'Preparing…' : shareAsCsv ? 'Share as CSV' : 'Share'}</button>}
-          </div>
+          <button className="btn primary block" disabled={busy || empty} onClick={run}><FileDown size={16} /> {busy ? 'Preparing…' : `Download ${format === 'xlsx' ? 'Excel' : 'PDF'}`}</button>
         </div>
       }>
       <div className="stack">
+        {account && (
+          <div className="note-box">
+            <span>Only records of <b>{account.name}</b></span>
+            <button className="btn sm ghost" style={{ marginLeft: 'auto' }} onClick={() => setAccountId(null)}>All accounts</button>
+          </div>
+        )}
         <div className="field">
           <label>What to export (pick one or more)</label>
           <div className="chips">
@@ -125,7 +120,7 @@ export default function ExportModal({ initial = {}, onClose }) {
             <button className={format === 'xlsx' ? 'on' : ''} onClick={() => setFormat('xlsx')}><FileSpreadsheet size={15} style={{ verticalAlign: '-3px' }} /> Excel</button>
             <button className={format === 'pdf' ? 'on' : ''} onClick={() => setFormat('pdf')}><FileText size={15} style={{ verticalAlign: '-3px' }} /> PDF</button>
           </div>
-          <span className="muted" style={{ fontSize: 11.5 }}>{format === 'xlsx' ? `An .xlsx workbook with one sheet per item. Opens in Excel, Google Sheets and phone spreadsheet apps.${shareAsCsv && typeof navigator !== 'undefined' && navigator.share ? ' Your browser cannot share .xlsx files, so Share sends CSV files (one per item) that Excel opens. Download gives the .xlsx workbook.' : ''}` : 'A formatted report with one table per item, ready to print or share.'}</span>
+          <span className="muted" style={{ fontSize: 11.5 }}>{format === 'xlsx' ? 'An .xlsx workbook with one sheet per item. Opens in Excel, Google Sheets and phone spreadsheet apps.' : 'A formatted report with one table per item, ready to print.'}</span>
         </div>
 
         <div className={`note-box ${empty ? 'warn' : ''}`} role="status">

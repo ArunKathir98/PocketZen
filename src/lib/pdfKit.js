@@ -192,23 +192,19 @@ export function pdfFromJpegs(pages) {
 }
 
 
+/** Save a file through the browser's normal download. */
+export function downloadFile(blob, filename) {
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 2000)
+}
+
 /** Share a file through the phone's share sheet when it accepts files, otherwise download it. Resolves 'shared' | 'downloaded' | 'cancelled'. */
-/** Whether this phone/browser will share this kind of file (Chrome only allows a short list of types, e.g. not .xlsx). */
-export const canShareFiles = (files) => {
-  try { return !!navigator.canShare?.({ files }) } catch { return false }
-}
-
-/** Share several files at once. Resolves 'shared' | 'cancelled' | 'unsupported'. */
-export async function shareFiles(files, title) {
-  if (!canShareFiles(files)) return 'unsupported'
-  try {
-    await navigator.share({ files, title })
-    return 'shared'
-  } catch (e) {
-    return e?.name === 'AbortError' ? 'cancelled' : 'unsupported'
-  }
-}
-
 export async function shareOrDownloadFile(blob, filename, { share = true } = {}) {
   const file = new File([blob], filename, { type: blob.type || 'application/octet-stream' })
   if (share && navigator.canShare?.({ files: [file] })) {
@@ -219,13 +215,6 @@ export async function shareOrDownloadFile(blob, filename, { share = true } = {})
       if (e?.name === 'AbortError') return 'cancelled'
     }
   }
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = filename
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 2000)
+  downloadFile(blob, filename)
   return 'downloaded'
 }

@@ -84,3 +84,40 @@ export function groupByDay(txs) {
       ...summarize(items),
     }))
 }
+
+/**
+ * Everything that touched one account, as { t, delta } entries (delta is the effect on its balance):
+ * income +, expense −, transfer out −, transfer in +. Opening balance + Σ delta = accountBalance().
+ */
+export function accountEntries(transactions, accountId) {
+  const out = []
+  for (const t of transactions) {
+    if (t.type === 'income' && t.accountId === accountId) out.push({ t, delta: t.amount })
+    else if (t.type === 'expense' && t.accountId === accountId) out.push({ t, delta: -t.amount })
+    else if (t.type === 'transfer') {
+      if (t.accountId === accountId) out.push({ t, delta: -t.amount })
+      if (t.toAccountId === accountId) out.push({ t, delta: t.amount })
+    }
+  }
+  return out
+}
+
+/** Money in / money out / net for a list of account entries (transfers count as in or out). */
+export function summarizeEntries(entries) {
+  let inn = 0
+  let out = 0
+  for (const e of entries) (e.delta > 0 ? (inn += e.delta) : (out -= e.delta))
+  return { moneyIn: round2(inn), moneyOut: round2(out), net: round2(inn - out) }
+}
+
+/** Newest day first; inside a day newest time first. */
+export function groupEntriesByDay(entries) {
+  const m = new Map()
+  for (const e of entries) {
+    if (!m.has(e.t.date)) m.set(e.t.date, [])
+    m.get(e.t.date).push(e)
+  }
+  return [...m.entries()]
+    .sort((a, b) => (a[0] < b[0] ? 1 : -1))
+    .map(([date, items]) => ({ date, items: items.sort((a, b) => (b.t.time || '').localeCompare(a.t.time || '')), ...summarizeEntries(items) }))
+}

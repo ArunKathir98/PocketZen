@@ -5,6 +5,7 @@
 //   kinds:       ['expense','income','transfer','categories','accounts','budgets','emis','loans','reminders'],
 //   range:       null (all time) | { from:'YYYY-MM-DD', to:'YYYY-MM-DD' },
 //   categoryIds: null (all categories) | string[]   — may include '__none' for "Uncategorized"
+//   accountId:   (optional) only records that touch this account (as source or destination)
 // }
 //
 // section = { id, title, subtitle, columns:[{ key, label, type }], rows:[[…]], totals:[…]|null }
@@ -61,6 +62,8 @@ const sortNewest = (a, b) => (a.date === b.date ? (b.time || '').localeCompare(a
 
 // a record whose category was deleted counts as "Uncategorized"
 const catIdOf = (t, categories) => (categories.some((c) => c.id === t.categoryId) ? t.categoryId : NONE_ID)
+const inAccount = (t, sel) => !sel.accountId || t.accountId === sel.accountId || t.toAccountId === sel.accountId
+const accountNote = (data, sel) => (sel.accountId ? ` · Account: ${data.accounts.find((a) => a.id === sel.accountId)?.name || '—'}` : '')
 const keepCategory = (t, ids, categories) => !ids || ids.includes(catIdOf(t, categories))
 
 function categoryFilterText(ids, categories) {
@@ -73,7 +76,7 @@ function recordsSection(kind, data, sel) {
   const accName = (id) => data.accounts.find((a) => a.id === id)?.name || '—'
   const catName = (id) => data.categories.find((c) => c.id === id)?.name || 'Uncategorized'
   const txs = data.transactions
-    .filter((t) => t.type === kind && (!sel.range || inRange(t, sel.range)) && (kind === 'transfer' || keepCategory(t, sel.categoryIds, data.categories)))
+    .filter((t) => t.type === kind && inAccount(t, sel) && (!sel.range || inRange(t, sel.range)) && (kind === 'transfer' || keepCategory(t, sel.categoryIds, data.categories)))
     .sort(sortNewest)
   const isTr = kind === 'transfer'
   const columns = [
@@ -89,13 +92,13 @@ function recordsSection(kind, data, sel) {
   const title = { expense: 'Expenses', income: 'Income', transfer: 'Transfers' }[kind]
   return {
     id: kind, title,
-    subtitle: `${rangeLabel(sel.range)}${isTr ? '' : ` · ${categoryFilterText(sel.categoryIds, data.categories)}`}`,
+    subtitle: `${rangeLabel(sel.range)}${isTr ? '' : ` · ${categoryFilterText(sel.categoryIds, data.categories)}`}${accountNote(data, sel)}`,
     columns, rows, totals: rows.length ? [`Total (${rows.length})`, '', '', '', '', total] : null, total,
   }
 }
 
 function categoriesSection(data, sel) {
-  const txs = data.transactions.filter((t) => (t.type === 'expense' || t.type === 'income') && (!sel.range || inRange(t, sel.range)))
+  const txs = data.transactions.filter((t) => (t.type === 'expense' || t.type === 'income') && inAccount(t, sel) && (!sel.range || inRange(t, sel.range)))
   const rows = []
   const sums = { expense: 0, income: 0 }
   const make = (id, name, type) => {
@@ -115,14 +118,14 @@ function categoriesSection(data, sel) {
   }
   return {
     id: 'categories', title: 'Categories',
-    subtitle: `${rangeLabel(sel.range)} · totals per category`,
+    subtitle: `${rangeLabel(sel.range)} · totals per category${accountNote(data, sel)}`,
     columns: [{ key: 'name', label: 'Category', type: 'text' }, { key: 'type', label: 'Type', type: 'text' }, { key: 'count', label: 'Records', type: 'int' }, { key: 'total', label: 'Total', type: 'money' }],
     rows, totals: null, extra: { expense: round2(sums.expense), income: round2(sums.income) },
   }
 }
 
 function accountsSection(data, sel) {
-  const rows = data.accounts.map((a) => {
+  const rows = data.accounts.filter((a) => !sel.accountId || a.id === sel.accountId).map((a) => {
     const txs = data.transactions.filter((t) => !sel.range || inRange(t, sel.range))
     let inn = 0
     let out = 0
@@ -244,8 +247,8 @@ export function buildReport(data, sel, now = new Date()) {
 }
 
 /** Short file-name stem, e.g. "Expenses-2026-12", "Report-2026-12-05". */
-export function reportFileStem(sel, now = new Date()) {
+export function reportFileStem(sel, now = new Date(), extra = '') {
   const names = KINDS.filter((k) => sel.kinds.includes(k.id)).map((k) => k.label.replace(/[^A-Za-z]+/g, ''))
   const what = names.length === 1 ? names[0] : names.length === 2 && sel.kinds.includes('expense') && sel.kinds.includes('income') ? 'Expenses-Income' : 'Report'
-  return `PocketZen-${what}-${toDateStr(now)}`
+  return `PocketZen-${what}${extra ? `-${extra}` : ''}-${toDateStr(now)}`
 }

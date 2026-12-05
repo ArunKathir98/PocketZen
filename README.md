@@ -12,7 +12,7 @@ Live app: https://pocketzen.arunkumar98kak.workers.dev/ · Version 1.0
 | **Records** | Income, expenses and transfers; daily / weekly / monthly views; per-category history |
 | **Analysis** | Charts of where money goes: category donut, day/month bars, vs last period, averages. Optional page for Google users (Profile → Pages); always on without an account |
 | **Categories** | Add, edit, remove; tap one to see all its transactions |
-| **Accounts** | Banks, wallets, cash, investments, with live balances |
+| **Accounts** | Banks, wallets, cash, investments, with live balances. Tap one to see every expense, income and transfer of that account (period filter, money in/out, edit entries, export just that account) |
 | **Budget** | Monthly limit per expense category; remaining balance shown while adding an expense |
 | **EMIs** | Ongoing loans: total, months, pending months, payments, schedule |
 | **Loans & people** | Money lent or borrowed; interest (none, fixed monthly, simple %, compound %, manual); statements |
@@ -22,7 +22,7 @@ Live app: https://pocketzen.arunkumar98kak.workers.dev/ · Version 1.0
 
 On phones the bottom bar has five slots: three pages, **⋯ More** (the rest) and **Profile**, which is always visible. Tablets and desktops show every page in the sidebar.
 
-**Export to Excel or PDF** (the download icon in every page header, and Profile → Your data → *Export report*): choose what to export (expenses, income, transfers, categories, accounts, budgets, EMIs, loans, reminders), several categories at once, a period (this/last month, this year, all time or custom dates) and the file type. Excel gives one sheet per item with real dates, numbers, filters and totals; PDF gives a formatted report. Both can be downloaded or shared from the phone.
+**Export to Excel or PDF** (the download icon in every page header, and Profile → Your data → *Export report*): choose what to export (expenses, income, transfers, categories, accounts, budgets, EMIs, loans, reminders), several categories at once, a period (this/last month, this year, all time or custom dates) and the file type. Excel gives one sheet per item with real dates, numbers, filters and totals; PDF gives a formatted report. Reports are download-only; sharing is kept for group summaries.
 
 Also: PIN lock, password-protected backups, install prompt, offline use, in-app dialogs (no browser pop-ups).
 

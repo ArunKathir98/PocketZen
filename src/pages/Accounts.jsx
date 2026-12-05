@@ -6,12 +6,14 @@ import { accountBalance } from '../lib/calc'
 import { currencySymbol, money, round2 } from '../lib/util'
 import { Empty, Modal } from '../components/ui'
 import { ExportButton } from '../components/ExportModal'
+import AccountDetail from '../components/AccountDetail'
 import { useDialog } from '../components/dialog'
 
 export default function Accounts() {
   const { data, remove } = useApp()
   const { confirm, alert } = useDialog()
   const [edit, setEdit] = useState(null)
+  const [view, setView] = useState(null)
   const rows = useMemo(
     () => data.accounts.map((a) => ({ ...a, current: accountBalance(a, data.transactions) })),
     [data.accounts, data.transactions],
@@ -46,20 +48,23 @@ export default function Accounts() {
             {rows.map((a) => (
               <div className="card pad" key={a.id} style={{ borderTop: `4px solid ${a.color}` }}>
                 <div className="row">
-                  <span className="ico" style={{ width: 38, height: 38, borderRadius: 12, display: 'grid', placeItems: 'center', fontSize: 19, background: `${a.color}26` }}>{typeOf(a.type).emoji}</span>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontWeight: 800 }}>{a.name}</div>
-                    <div className="muted" style={{ fontSize: 12.5 }}>{typeOf(a.type).label}{a.note ? ` · ${a.note}` : ''}</div>
-                  </div>
+                  <button className="row" style={{ flex: 1, minWidth: 0, textAlign: 'left' }} onClick={() => setView(a)} aria-label={`${a.name} transactions`}>
+                    <span className="ico" style={{ width: 38, height: 38, borderRadius: 12, display: 'grid', placeItems: 'center', fontSize: 19, background: `${a.color}26`, flex: 'none' }}>{typeOf(a.type).emoji}</span>
+                    <span style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ fontWeight: 800 }}>{a.name}</div>
+                      <div className="muted" style={{ fontSize: 12.5 }}>{typeOf(a.type).label}{a.note ? ` · ${a.note}` : ''}</div>
+                    </span>
+                  </button>
                   <button className="icon-btn" aria-label={`Edit ${a.name}`} onClick={() => setEdit(a)}><Pencil size={15} /></button>
                   <button className="icon-btn danger" aria-label={`Delete ${a.name}`} onClick={() => del(a)}><Trash2 size={15} /></button>
                 </div>
-                <div className="num" style={{ fontSize: 21, fontWeight: 800, letterSpacing: '-0.03em', marginTop: 10, color: a.current < 0 ? 'var(--expense)' : undefined }}>{money(a.current)}</div>
+                <div className="num" style={{ cursor: 'pointer', fontSize: 21, fontWeight: 800, letterSpacing: '-0.03em', marginTop: 10, color: a.current < 0 ? 'var(--expense)' : undefined }} onClick={() => setView(a)}>{money(a.current)}<div className="muted" style={{ fontSize: 11.5, fontWeight: 600, letterSpacing: 0 }}>Tap to see its expenses &amp; income</div></div>
               </div>
             ))}
           </div>
         )}
       </div>
+      {view && <AccountDetail account={view} onClose={() => setView(null)} />}
       {edit && <AccountForm acc={edit} onClose={() => setEdit(null)} />}
     </div>
   )

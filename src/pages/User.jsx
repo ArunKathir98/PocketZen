@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { BellRing, CalendarClock, ChartPie, DatabaseBackup, HandCoins, Handshake, Users, KeyRound, LogOut, Moon, RefreshCw, RotateCcw, Smartphone, Sun, SunMoon, Trash2, Upload, Wallet } from 'lucide-react'
+import { BellRing, CalendarClock, ChartPie, DatabaseBackup, FileSpreadsheet, HandCoins, Handshake, Users, KeyRound, LogOut, Moon, RefreshCw, RotateCcw, Smartphone, Sun, SunMoon, Trash2, Upload, Wallet } from 'lucide-react'
 import { useApp } from '../lib/store'
 import { CURRENCIES } from '../lib/defaults'
 import { hashPin, hashRecovery, makeRecoveryCode, verifyPin } from '../lib/pin'
@@ -10,6 +10,7 @@ import NotificationsCard from '../components/NotificationsCard'
 import ShareCard from '../components/ShareCard'
 import CloudCard, { ago } from '../components/CloudCard'
 import BackupModal from '../components/BackupModal'
+import ExportModal from '../components/ExportModal'
 import RecoveryModal from '../components/RecoveryModal'
 import { Modal, Toggle } from '../components/ui'
 import { useDialog } from '../components/dialog'
@@ -27,6 +28,7 @@ export default function User() {
   const [pinFlow, setPinFlow] = useState(null) // 'set' | 'change' | 'remove'
   const [msg, setMsg] = useState('')
   const [backupOpen, setBackupOpen] = useState(false)
+  const [exportOpen, setExportOpen] = useState(false)
   const [recoveryCode, setRecoveryCode] = useState('')
   const [askPw, setAskPw] = useState(null) // { text, error }
   const file = useRef(null)
@@ -221,9 +223,13 @@ export default function User() {
 
         <div className="section-title">Your data</div>
         <div className="card list">
+          <button className="setting" onClick={() => setExportOpen(true)}>
+            <span className="si"><FileSpreadsheet size={19} /></span>
+            <span className="main"><div className="t">Export report (Excel / PDF)</div><div className="s">Expenses, income, categories and more, filtered by period and category</div></span>
+          </button>
           <button className="setting" onClick={() => setBackupOpen(true)}>
             <span className="si"><DatabaseBackup size={19} /></span>
-            <span className="main"><div className="t">Export backup</div><div className="s">Last backup: {ago(s.lastBackupAt)} · optional password</div></span>
+            <span className="main"><div className="t">Export backup</div><div className="s">A file to restore later · last backup: {ago(s.lastBackupAt)} · optional password</div></span>
           </button>
           <button className="setting" onClick={() => file.current?.click()}>
             <span className="si"><Upload size={19} /></span>
@@ -245,6 +251,7 @@ export default function User() {
         <PinFlow mode={pinFlow} onClose={() => setPinFlow(null)}
           onDone={(m, code) => { setMsg(m); setPinFlow(null); if (code) setRecoveryCode(code) }} />
       )}
+      {exportOpen && <ExportModal onClose={() => setExportOpen(false)} />}
       {backupOpen && <BackupModal onClose={() => setBackupOpen(false)} onDone={setMsg} />}
       {recoveryCode && <RecoveryModal code={recoveryCode} onClose={() => setRecoveryCode('')} />}
       {askPw && <PasswordModal error={askPw.error} onClose={() => setAskPw(null)} onSubmit={(pw) => runImport(askPw.text, pw)} />}

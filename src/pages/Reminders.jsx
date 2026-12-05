@@ -4,6 +4,7 @@ import { useApp } from '../lib/store'
 import { REPEATS, askNotificationPermission, nextOccurrence } from '../lib/reminders'
 import { currencySymbol, fmtDateTime, money, toDateStr, toTimeStr } from '../lib/util'
 import { Empty, Modal } from '../components/ui'
+import { ExportButton } from '../components/ExportModal'
 import { useDialog } from '../components/dialog'
 
 export default function Reminders() {
@@ -19,7 +20,10 @@ export default function Reminders() {
     <div className="page">
       <div className="page-head">
         <div><h1>Reminders</h1><p>Never miss a bill</p></div>
-        <button className="btn primary" onClick={() => { askNotificationPermission(); setEdit({}) }}><Plus size={18} /> New</button>
+        <div className="row" style={{ gap: 8 }}>
+          <ExportButton initial={{ kinds: ['reminders'] }} />
+          <button className="btn primary" onClick={() => { askNotificationPermission(); setEdit({}) }}><Plus size={18} /> New</button>
+        </div>
       </div>
       {rows.length === 0 ? (
         <Empty emoji="⏰" title="No reminders" text="Set a reminder for a bill — once, daily, weekly or monthly." action={<button className="btn primary" onClick={() => { askNotificationPermission(); setEdit({}) }}>Add reminder</button>} />

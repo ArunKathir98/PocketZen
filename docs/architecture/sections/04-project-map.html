@@ -27,6 +27,9 @@ src/
     <tr><td>idb.js</td><td>Service</td><td>Promise key-value store on IndexedDB with a localStorage fallback.</td></tr>
     <tr><td>google.js</td><td>Service</td><td>Token handling (cache, scopes, renewal), profile, Drive app-data load/save, group file create/share/read/write/delete, public read.</td></tr>
     <tr><td>merge.js</td><td>Logic</td><td><code>mergeData(base, inc)</code> — combine two documents without duplicates; <code>hasUserData</code>.</td></tr>
+    <tr><td>exporter.js</td><td>Logic</td><td><code>buildReport(data, selection)</code>: turns the user's choices (kinds, period, categories) into plain tables; <code>availableKinds</code>; file names. Pure.</td></tr>
+    <tr><td>xlsx.js</td><td>Logic</td><td>Dependency-free Excel writer: a small zip (stored, CRC-32) of SpreadsheetML parts with styles, dates, filters, frozen header, totals.</td></tr>
+    <tr><td>exportPdf.js / pdfKit.js</td><td>Service</td><td>Report PDF (tables, or cards for wide tables) on the shared canvas-to-PDF kit that the group summary also uses.</td></tr>
     <tr><td>analysis.js</td><td>Logic</td><td><code>analyze()</code>: totals, previous-period change, category slices (top 5 + "Other"), bar series, averages, peak and biggest record. Pure functions.</td></tr>
     <tr><td>calc.js</td><td>Logic</td><td>Account balances, period ranges and labels, totals, per-category monthly spend, day grouping.</td></tr>
     <tr><td>emi.js</td><td>Logic</td><td>EMI statistics (paid, pending, remaining, next due) and upcoming schedule.</td></tr>
@@ -73,6 +76,7 @@ src/
     <tr><td>ui.jsx</td><td><code>Modal</code> (stack-aware), <code>Toggle</code>, <code>Empty</code>, <code>Logo</code>, Google "G" icon.</td></tr>
     <tr><td>dialog.jsx</td><td><code>DialogProvider</code>/<code>useDialog()</code> — promise-based <code>confirm</code>, <code>alert</code>, <code>choose</code> that replace browser pop-ups.</td></tr>
     <tr><td>AddSheet.jsx</td><td>Add/edit a record (income, expense, transfer) incl. remaining-budget hint.</td></tr>
+    <tr><td>ExportModal.jsx</td><td>The export screen (<code>ExportModal</code>) and the page-header icon button (<code>ExportButton</code>).</td></tr>
     <tr><td>CategoryDetail.jsx</td><td>All transactions of one category with period filter and budget bar.</td></tr>
     <tr><td>PinPad.jsx</td><td>Keypad + dots, keyboard support, shake on wrong PIN.</td></tr>
     <tr><td>CloudCard.jsx</td><td>Local ⇄ Google switching UI (connect, merge choices, disconnect).</td></tr>

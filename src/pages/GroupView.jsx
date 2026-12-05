@@ -3,7 +3,8 @@ import { ArrowLeft, Copy, Eye, FileDown, HandCoins, MessageCircle, Pencil, Plus,
 import { useApp } from '../lib/store'
 import { useGroup, forgetGroupCache } from '../lib/useGroup'
 import { computeBalances, formatGroupId, groupMoney, groupTotal, live, memberName, members as listMembers, splitEqual, suggestSettlements, toMinor } from '../lib/groupState'
-import { buildGroupPdf, shareOrDownloadPdf } from '../lib/groupPdf'
+import { buildGroupPdf } from '../lib/groupPdf'
+import { shareOrDownloadFile } from '../lib/pdfKit'
 import { currencySymbol, todayStr, uid } from '../lib/util'
 import * as google from '../lib/google'
 import { useDialog } from '../components/dialog'
@@ -455,7 +456,7 @@ function Summary({ group, balances, plan, money, onClose }) {
     setMsg('')
     try {
       const blob = await buildGroupPdf(group)
-      const r = await shareOrDownloadPdf(blob, filename, { share })
+      const r = await shareOrDownloadFile(blob, filename, { share })
       setMsg(r === 'shared' ? 'PDF shared.' : r === 'downloaded' ? 'PDF downloaded.' : '')
     } catch {
       setMsg('Could not create the PDF.')

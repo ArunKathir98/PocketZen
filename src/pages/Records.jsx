@@ -4,6 +4,7 @@ import { useApp } from '../lib/store'
 import { groupByDay, inRange, periodLabel, periodRange, shiftCursor, summarize } from '../lib/calc'
 import { fmtDay, fmtTime, money, toDateStr } from '../lib/util'
 import AddSheet from '../components/AddSheet'
+import { ExportButton } from '../components/ExportModal'
 import { Empty } from '../components/ui'
 
 const MODES = [['day', 'Daily'], ['week', 'Weekly'], ['month', 'Monthly']]
@@ -29,6 +30,7 @@ export default function Records() {
           <h1>Records</h1>
           <p>Your money, at a glance</p>
         </div>
+        <ExportButton initial={{ kinds: ['expense', 'income', 'transfer'], range }} />
       </div>
 
       <div className="stack">

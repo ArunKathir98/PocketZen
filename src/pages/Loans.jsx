@@ -5,6 +5,7 @@ import { INTEREST_TYPES, buildStatement, interestSummary, loanLabel, loanStats, 
 import { currencySymbol, money, nowTimeStr, round2, todayStr, uid } from '../lib/util'
 import { useDialog } from '../components/dialog'
 import { Empty, Modal, Toggle } from '../components/ui'
+import { ExportButton } from '../components/ExportModal'
 
 const dmy = (s) => new Date(s + 'T00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
 const COLORS = ['#14b8a6', '#06b6d4', '#6366f1', '#a855f7', '#ec4899', '#f97316', '#22c55e', '#3b82f6']
@@ -79,7 +80,10 @@ export default function Loans() {
     <div className="page">
       <div className="page-head">
         <div><h1>Loans &amp; people</h1><p>Money lent or borrowed, with optional interest</p></div>
-        <button className="btn primary" onClick={() => setForm({})}><Plus size={18} /> Add</button>
+        <div className="row" style={{ gap: 8 }}>
+          <ExportButton initial={{ kinds: ['loans'] }} />
+          <button className="btn primary" onClick={() => setForm({})}><Plus size={18} /> Add</button>
+        </div>
       </div>
       <div className="stack">
         {active.length > 0 && (

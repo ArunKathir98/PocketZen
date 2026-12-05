@@ -6,6 +6,7 @@ import { currencySymbol, money, round2 } from '../lib/util'
 import { Empty, Modal } from '../components/ui'
 import { useDialog } from '../components/dialog'
 import CategoryDetail from '../components/CategoryDetail'
+import { ExportButton } from '../components/ExportModal'
 
 export default function Budget() {
   const { data, remove } = useApp()
@@ -33,7 +34,10 @@ export default function Budget() {
     <div className="page">
       <div className="page-head">
         <div><h1>Budget</h1><p>Monthly limits per expense category</p></div>
-        <button className="btn primary" onClick={() => setEdit({})}><Plus size={18} /> Set</button>
+        <div className="row" style={{ gap: 8 }}>
+          <ExportButton initial={{ kinds: ['budgets'] }} />
+          <button className="btn primary" onClick={() => setEdit({})}><Plus size={18} /> Set</button>
+        </div>
       </div>
       <div className="stack">
         <div className="row between wrap">

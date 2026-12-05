@@ -80,6 +80,16 @@ notification sound. The UI states this plainly; the sound/vibration toggle contr
       which is why upgrading to Google later is just a data move (7.7).</li>
 </ul>
 
-<h2>9.7 Profile page structure (<code>User.jsx</code>)</h2>
+<h2>9.7 Export to Excel and PDF</h2>
+<ul>
+  <li><b>Entry points:</b> a download icon in the header of every page (<code>ExportButton</code>), pre-selecting that page's data and the period on screen, plus Profile → Your data → <i>Export report</i> for the full choice.</li>
+  <li><b>Choices</b> (<code>ExportModal</code>): what to export (any mix of Expenses, Income, Transfers, Categories, Accounts, Budgets, EMIs, Loans &amp; people, Reminders; no-account users get the first five), the period (this month, last month, this year, all time, custom dates) and the categories. Several categories can be ticked at once; "All categories" resets. "Uncategorized" is offered when some records lost their category. A live line shows how many rows will be exported, and the buttons are disabled when there is nothing to export.</li>
+  <li><b>Pipeline:</b> <code>buildReport(data, selection)</code> (pure) → sections <code>{ title, subtitle, columns, rows, totals }</code> → either <code>buildXlsx</code> (one sheet per section) or <code>buildReportPdf</code> → <code>shareOrDownloadFile</code> (share sheet on phones, otherwise a download).</li>
+  <li><b>Excel:</b> a real <code>.xlsx</code> (the modern Excel format, opened by Excel, Google Sheets, LibreOffice and the phone apps). Dates are real dates, amounts are numbers with a number format (so sums and pivots work), the header row is frozen and filterable, totals are bold, special characters are escaped, sheet names are unique and at most 31 characters. The workbook is a zip written by hand (no compression, CRC-32) around SpreadsheetML parts.</li>
+  <li><b>PDF:</b> the same canvas-to-JPEG-to-PDF pipeline as the group summary, now shared in <code>pdfKit.js</code>. Sections with more than seven columns (EMIs, loans) print as cards of labelled fields, because 11 to 13 columns do not fit an A4 row.</li>
+</ul>
+<div class="why"><b>Why .xlsx and not the old .xls?</b> The old binary .xls format is a complex container; .xlsx is open, simple to generate and opens everywhere (including phones). Excel treats both as "Excel".</div>
+
+<h2>9.8 Profile page structure (<code>User.jsx</code>)</h2>
 <p>Sections in order: profile card → Backup &amp; sync (<code>CloudCard</code>) → Appearance (theme, stored in <code>pz:theme</code>) → Preferences (currency, daily reminder) →
 Notifications → Pages (optional-page toggles) → Security (PIN) → Your data (export/import) → Share &amp; feedback → Log out / Erase. Google-only sections are hidden in lite mode.</p>

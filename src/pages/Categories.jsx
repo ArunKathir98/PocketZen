@@ -5,6 +5,7 @@ import { COLORS, EMOJIS } from '../lib/defaults'
 import { Empty, Modal } from '../components/ui'
 import { useDialog } from '../components/dialog'
 import CategoryDetail from '../components/CategoryDetail'
+import { ExportButton } from '../components/ExportModal'
 
 export default function Categories() {
   const { data, remove } = useApp()
@@ -31,7 +32,10 @@ export default function Categories() {
     <div className="page">
       <div className="page-head">
         <div><h1>Categories</h1><p>Organize where money comes from and goes</p></div>
-        <button className="btn primary" onClick={() => setEdit({ type })}><Plus size={18} /> New</button>
+        <div className="row" style={{ gap: 8 }}>
+          <ExportButton initial={{ kinds: ['categories'], range: null }} />
+          <button className="btn primary" onClick={() => setEdit({ type })}><Plus size={18} /> New</button>
+        </div>
       </div>
       <div className="stack">
         <div className="seg full" style={{ maxWidth: 360 }}>

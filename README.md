@@ -22,6 +22,8 @@ Live app: https://pocketzen.arunkumar98kak.workers.dev/ · Version 1.0
 
 On phones the bottom bar has five slots: three pages, **⋯ More** (the rest) and **Profile**, which is always visible. Tablets and desktops show every page in the sidebar.
 
+**Export to Excel or PDF** (the download icon in every page header, and Profile → Your data → *Export report*): choose what to export (expenses, income, transfers, categories, accounts, budgets, EMIs, loans, reminders), several categories at once, a period (this/last month, this year, all time or custom dates) and the file type. Excel gives one sheet per item with real dates, numbers, filters and totals; PDF gives a formatted report. Both can be downloaded or shared from the phone.
+
 Also: PIN lock, password-protected backups, install prompt, offline use, in-app dialogs (no browser pop-ups).
 
 ### Two ways to use it
@@ -102,7 +104,7 @@ from an earlier server-based groups prototype; keep it.
 
 ## Documentation
 
-- **[docs/PocketZen-Architecture.pdf](docs/PocketZen-Architecture.pdf)** — the full architecture and implementation guide (57 pages): stack and packages, startup flow, state and handlers, sync, authentication, every feature, shared groups, PWA, deployment, testing, a step-by-step build log and a maintenance playbook. Written for a React developer new to the codebase.
+- **[docs/PocketZen-Architecture.pdf](docs/PocketZen-Architecture.pdf)** — the full architecture and implementation guide (59 pages): stack and packages, startup flow, state and handlers, sync, authentication, every feature, shared groups, PWA, deployment, testing, a step-by-step build log and a maintenance playbook. Written for a React developer new to the codebase.
 - Sources live in `docs/architecture/` (HTML sections + CSS); rebuild the PDF with `npm run docs`.
 
 ## Tools
@@ -121,7 +123,7 @@ in-app Share button attaches.
 ```
 src/pages        Records, Categories, Accounts, Budget, Emi, Loans, Groups (+ GroupView, PublicGroup), Reminders, User, Login, PinLock
 src/components   dialogs, modals, banners, backup / recovery / notification / share cards
-src/lib          store (data + sync), google (Drive), idb, backup, merge, loans, emi, groupState, groupPdf, useGroup, reminders, notify
+src/lib          store (data + sync), google (Drive), idb, backup, merge, loans, emi, analysis, exporter + xlsx + exportPdf, pdfKit, groupState, groupPdf, useGroup, reminders, notify
 public           icons, service-worker helper, home.html, privacy.html
 docs             architecture guide: PDF + its HTML/CSS sources
 scripts          icon generator, poster generator, docs (PDF) generator

@@ -4,6 +4,7 @@ import { useApp } from '../lib/store'
 import { MODES, analysisLabel, analyze, shiftAnalysis } from '../lib/analysis'
 import { fmtDay, money, toDateStr } from '../lib/util'
 import CategoryDetail from '../components/CategoryDetail'
+import { ExportButton } from '../components/ExportModal'
 import { Empty } from '../components/ui'
 
 const PREV = { week: 'last week', month: 'last month', year: 'last year' }
@@ -102,7 +103,7 @@ export default function Analysis() {
 
   return (
     <div className="page">
-      <div className="page-head"><div><h1>Analysis</h1><p>Where your money goes</p></div></div>
+      <div className="page-head"><div><h1>Analysis</h1><p>Where your money goes</p></div><ExportButton initial={{ kinds: [type, 'categories'], range: a.range }} /></div>
       <div className="stack">
         <div className="row between wrap">
           <div className="seg" role="tablist">

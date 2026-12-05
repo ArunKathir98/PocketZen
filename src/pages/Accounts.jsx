@@ -5,6 +5,7 @@ import { ACCOUNT_TYPES, COLORS } from '../lib/defaults'
 import { accountBalance } from '../lib/calc'
 import { currencySymbol, money, round2 } from '../lib/util'
 import { Empty, Modal } from '../components/ui'
+import { ExportButton } from '../components/ExportModal'
 import { useDialog } from '../components/dialog'
 
 export default function Accounts() {
@@ -28,7 +29,10 @@ export default function Accounts() {
     <div className="page">
       <div className="page-head">
         <div><h1>Accounts</h1><p>Banks, wallets, cash & investments</p></div>
-        <button className="btn primary" onClick={() => setEdit({})}><Plus size={18} /> Add</button>
+        <div className="row" style={{ gap: 8 }}>
+          <ExportButton initial={{ kinds: ['accounts'] }} />
+          <button className="btn primary" onClick={() => setEdit({})}><Plus size={18} /> Add</button>
+        </div>
       </div>
       <div className="stack">
         <div className="hero">

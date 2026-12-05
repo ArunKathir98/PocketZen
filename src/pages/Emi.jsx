@@ -5,6 +5,7 @@ import { emiStats, schedule } from '../lib/emi'
 import { currencySymbol, money, nowTimeStr, round2, todayStr, uid } from '../lib/util'
 import { useDialog } from '../components/dialog'
 import { Empty, Modal } from '../components/ui'
+import { ExportButton } from '../components/ExportModal'
 
 const EMI_CATEGORY = 'EMI & Loans'
 const dmy = (s) => new Date(s + 'T00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
@@ -37,7 +38,10 @@ export default function Emi() {
     <div className="page">
       <div className="page-head">
         <div><h1>EMIs</h1><p>Loans and instalments you're paying off</p></div>
-        <button className="btn primary" onClick={() => setForm({})}><Plus size={18} /> Add EMI</button>
+        <div className="row" style={{ gap: 8 }}>
+          <ExportButton initial={{ kinds: ['emis'] }} />
+          <button className="btn primary" onClick={() => setForm({})}><Plus size={18} /> Add EMI</button>
+        </div>
       </div>
 
       <div className="stack">

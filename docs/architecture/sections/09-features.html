@@ -2,7 +2,7 @@
 <p>Each feature follows the same pattern: <b>a page</b> (UI) + <b>a pure module</b> (rules) + <b>data in the document</b> (changed only through <code>useApp()</code>).</p>
 
 <h2>9.1 Records and the Add sheet</h2>
-<p><b>Multi-category add and bulk delete.</b> In the Add sheet a <i>Multiple</i> chip lets you pick several categories, each with its own amount; <code>store.addMany</code> saves one record per category in a single commit (Date and Time share one row on phones). On Records, the select icon enters select mode: tap rows or the per-category chips, then <code>store.removeMany</code> deletes them after one confirmation.</p>
+<p><b>Multi-category records and bulk delete.</b> In the Add sheet a <i>Multiple</i> chip lets you tag one record with several categories and a single amount: <code>categoryId</code> is the main (first) one and <code>extraCategoryIds</code> holds the rest (<code>calc.txCategoryIds</code>). Totals, analysis and budgets count the record once, under its main category; category pages, counts and export filters also find it under the extras (Date and Time share one row on phones). On Records, the select icon enters select mode: tap rows or the per-category chips, then <code>store.removeMany</code> deletes them after one confirmation.</p>
 <ul>
   <li><b>Page:</b> <code>Records.jsx</code>. State: <code>mode</code> (day/week/month) and <code>cursor</code> (a Date). <code>calc.periodRange(mode, cursor)</code> returns inclusive <code>{from,to}</code> date strings;
       <code>summarize()</code> gives income / expense / net; <code>groupByDay()</code> builds the grouped list. Weeks start on Monday.</li>

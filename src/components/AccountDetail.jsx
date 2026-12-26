@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { ChevronLeft, ChevronRight, FileDown } from 'lucide-react'
 import { useApp } from '../lib/store'
-import { accountBalance, accountEntries, groupEntriesByDay, inRange, periodLabel, periodRange, shiftCursor, summarizeEntries } from '../lib/calc'
+import { txCategoryIds, accountBalance, accountEntries, groupEntriesByDay, inRange, periodLabel, periodRange, shiftCursor, summarizeEntries } from '../lib/calc'
 import { ACCOUNT_TYPES } from '../lib/defaults'
 import { fmtDay, fmtTime, money, round2 } from '../lib/util'
 import AddSheet from './AddSheet'
@@ -36,7 +36,7 @@ export default function AccountDetail({ account, onClose }) {
     const { t } = e
     if (t.type === 'transfer') return e.delta < 0 ? { icon: '🔁', title: `Transfer to ${accName(t.toAccountId)}` } : { icon: '🔁', title: `Transfer from ${accName(t.accountId)}` }
     const c = cat(t.categoryId)
-    return { icon: c?.icon || '🧾', title: c?.name || 'Uncategorized' }
+    return { icon: c?.icon || '🧾', title: txCategoryIds(t).map((id) => cat(id)?.name).filter(Boolean).join(' + ') || 'Uncategorized' }
   }
 
   return (

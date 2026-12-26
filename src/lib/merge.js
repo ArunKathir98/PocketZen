@@ -36,7 +36,7 @@ export function mergeData(base, inc) {
     ...base.transactions,
     ...(inc.transactions || [])
       .filter((t) => !txIds.has(t.id))
-      .map((t) => ({ ...t, accountId: ra(t.accountId), toAccountId: ra(t.toAccountId), categoryId: rc(t.categoryId) })),
+      .map((t) => ({ ...t, accountId: ra(t.accountId), toAccountId: ra(t.toAccountId), categoryId: rc(t.categoryId), ...(t.extraCategoryIds?.length ? { extraCategoryIds: t.extraCategoryIds.map(rc) } : {}) })),
   ]
 
   const budgets = [...base.budgets]

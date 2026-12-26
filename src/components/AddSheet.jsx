@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ArrowRightLeft, Trash2, X } from 'lucide-react'
+import { ArrowRightLeft, Trash2 } from 'lucide-react'
 import { useApp } from '../lib/store'
 import { monthSpentByCategory } from '../lib/calc'
 import { currencySymbol, money, nowTimeStr, round2, todayStr } from '../lib/util'
@@ -9,7 +9,7 @@ import { useDialog } from './dialog'
 const moneyInput = (set) => (e) => /^\d*\.?\d{0,2}$/.test(e.target.value) && set(e.target.value)
 
 export default function AddSheet({ initial, defaultDate, onClose }) {
-  const { data, add, addMany, update, remove } = useApp()
+  const { data, add, update, remove } = useApp()
   const { confirm } = useDialog()
   const editing = !!initial?.id
   const [type, setType] = useState(initial?.type || 'expense')
@@ -18,10 +18,8 @@ export default function AddSheet({ initial, defaultDate, onClose }) {
   const [toAccountId, setToAccountId] = useState(
     initial?.toAccountId || data.accounts.find((a) => a.id !== (initial?.accountId || data.accounts[0]?.id))?.id || '',
   )
-  const [categoryId, setCategoryId] = useState(initial?.categoryId || '')
-  const [multi, setMulti] = useState(false) // several categories at once, each with its own amount (new records only)
-  const [picked, setPicked] = useState([]) // category ids, in the order they were chosen
-  const [amounts, setAmounts] = useState({}) // category id → amount text
+  const [picked, setPicked] = useState(() => (initial?.categoryId ? [initial.categoryId, ...(initial.extraCategoryIds || [])] : [])) // main category first
+  const [multi, setMulti] = useState(() => (initial?.extraCategoryIds || []).length > 0) // tag one record with several categories
   const [note, setNote] = useState(initial?.note || '')
   const [date, setDate] = useState(initial?.date || defaultDate || todayStr())
   const [time, setTime] = useState(initial?.time || nowTimeStr())
@@ -29,54 +27,33 @@ export default function AddSheet({ initial, defaultDate, onClose }) {
 
   const cats = useMemo(() => data.categories.filter((c) => c.type === type), [data.categories, type])
   const value = parseFloat(amount) || 0
-  const canMulti = !editing && type !== 'transfer' && cats.length > 1
+  const canMulti = type !== 'transfer' && cats.length > 1
+  const categoryId = picked[0] || ''
 
-  const budget = !multi && type === 'expense' && categoryId ? data.budgets.find((b) => b.categoryId === categoryId) : null
+  const budget = type === 'expense' && categoryId ? data.budgets.find((b) => b.categoryId === categoryId) : null
   const spent = budget ? monthSpentByCategory(data.transactions, categoryId, date, initial?.id) : 0
   const remaining = budget ? round2(budget.amount - spent) : 0
   const after = round2(remaining - value)
-  const multiTotal = round2(picked.reduce((s, id) => s + (parseFloat(amounts[id]) || 0), 0))
 
   const switchType = (t) => {
     setType(t)
-    setCategoryId('')
     setPicked([])
-    setAmounts({})
     setMulti(false)
     setErr('')
   }
 
   const toggleMulti = () => {
-    if (!multi) {
-      // carry over what was already chosen / typed
-      if (categoryId) {
-        setPicked([categoryId])
-        if (amount) setAmounts({ [categoryId]: amount })
-      }
-    } else if (picked.length) {
-      setCategoryId(picked[0])
-      if (picked.length === 1 && amounts[picked[0]]) setAmount(amounts[picked[0]])
-    }
+    if (multi) setPicked((p) => p.slice(0, 1)) // back to a single category: keep the main one
     setMulti(!multi)
-    setErr('')
   }
 
   const pickCategory = (id) => {
-    if (!multi) return setCategoryId(id)
+    if (!multi) return setPicked([id])
     setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))
   }
 
   const save = () => {
     if (!accountId) return setErr('Choose an account (add one in Accounts first).')
-    if (multi && type !== 'transfer') {
-      if (!picked.length) return setErr('Choose at least one category.')
-      const bad = picked.find((id) => !((parseFloat(amounts[id]) || 0) > 0))
-      if (bad) return setErr(`Enter an amount for ${data.categories.find((c) => c.id === bad)?.name || 'each category'}.`)
-      addMany('transactions', picked.map((id) => ({
-        type, amount: round2(parseFloat(amounts[id])), accountId, toAccountId: null, categoryId: id, note: note.trim(), date, time,
-      })))
-      return onClose()
-    }
     if (!(value > 0)) return setErr('Enter an amount greater than zero.')
     if (type === 'transfer') {
       if (!toAccountId) return setErr('Choose the account to transfer to.')
@@ -88,6 +65,7 @@ export default function AddSheet({ initial, defaultDate, onClose }) {
       accountId,
       toAccountId: type === 'transfer' ? toAccountId : null,
       categoryId: type === 'transfer' ? null : categoryId,
+      extraCategoryIds: type === 'transfer' ? [] : picked.slice(1),
       note: note.trim(),
       date,
       time,
@@ -118,8 +96,6 @@ export default function AddSheet({ initial, defaultDate, onClose }) {
     </div>
   )
 
-  const showMulti = multi && type !== 'transfer'
-
   return (
     <Modal
       title={editing ? 'Edit record' : 'Add record'}
@@ -130,7 +106,7 @@ export default function AddSheet({ initial, defaultDate, onClose }) {
           <div className="row">
             {editing && <button className="btn danger" onClick={del} aria-label="Delete"><Trash2 size={18} /></button>}
             <button className="btn primary block" onClick={save}>
-              {editing ? 'Save changes' : showMulti && picked.length > 1 ? `Save ${picked.length} records` : 'Save'}
+              {editing ? 'Save changes' : 'Save'}
             </button>
           </div>
         </div>
@@ -143,7 +119,7 @@ export default function AddSheet({ initial, defaultDate, onClose }) {
           <button className={`tr-on ${type === 'transfer' ? 'on' : ''}`} onClick={() => switchType('transfer')}>Transfer</button>
         </div>
 
-        {!showMulti && (
+        {(
           <div className="amount-wrap">
             <span className="cur">{currencySymbol()}</span>
             <input inputMode="decimal" placeholder="0" autoFocus aria-label="Amount" value={amount} style={{ width: `${Math.max(2, amount.length + 1)}ch` }}
@@ -171,7 +147,7 @@ export default function AddSheet({ initial, defaultDate, onClose }) {
             {accountSelect('Account', accountId, setAccountId)}
             <div className="field">
               <div className="row between">
-                <label>{showMulti ? `Categories${picked.length ? ` (${picked.length} selected)` : ''}` : 'Category'}</label>
+                <label>{multi ? `Categories${picked.length ? ` (${picked.length} selected)` : ''}` : 'Category'}</label>
                 {canMulti && (
                   <button type="button" className={`chip ${multi ? 'on' : ''}`} style={{ padding: '4px 10px' }} aria-pressed={multi} onClick={toggleMulti}>
                     {multi ? '✓ ' : ''}Multiple
@@ -181,7 +157,7 @@ export default function AddSheet({ initial, defaultDate, onClose }) {
               {cats.length ? (
                 <div className="cat-grid">
                   {cats.map((c) => {
-                    const on = multi ? picked.includes(c.id) : categoryId === c.id
+                    const on = picked.includes(c.id)
                     return (
                       <button type="button" key={c.id} aria-pressed={on} className={`cat-tile ${on ? 'on' : ''}`} onClick={() => pickCategory(c.id)}>
                         <span className="e">{c.icon}</span>{c.name}
@@ -192,30 +168,6 @@ export default function AddSheet({ initial, defaultDate, onClose }) {
               ) : <p className="muted">No {type} categories yet — add some in Categories.</p>}
             </div>
 
-            {showMulti && (
-              <div className="field">
-                <label>Amount for each category</label>
-                {picked.length === 0 ? (
-                  <p className="muted" style={{ fontSize: 12.5 }}>Tap the categories above, then enter an amount for each. One record is saved per category.</p>
-                ) : (
-                  <div className="card list" style={{ boxShadow: 'none' }}>
-                    {picked.map((id, i) => {
-                      const c = data.categories.find((x) => x.id === id)
-                      return (
-                        <div className="item" key={id} style={{ padding: '6px 8px' }}>
-                          <span className="ico" style={{ width: 32, height: 32, fontSize: 16, borderRadius: 10, background: `${c?.color || '#64748b'}22` }}>{c?.icon}</span>
-                          <span className="main"><div className="t">{c?.name}</div></span>
-                          <input className="input num" style={{ width: 110, textAlign: 'right', padding: '8px 10px' }} inputMode="decimal" placeholder="0" aria-label={`Amount for ${c?.name}`}
-                            autoFocus={i === picked.length - 1 && !amounts[id]} value={amounts[id] || ''} onChange={moneyInput((v) => setAmounts((a) => ({ ...a, [id]: v })))} />
-                          <button type="button" className="icon-btn" style={{ width: 28, height: 28 }} aria-label={`Remove ${c?.name}`} onClick={() => pickCategory(id)}><X size={14} /></button>
-                        </div>
-                      )
-                    })}
-                  </div>
-                )}
-                {picked.length > 0 && <div className="row between" style={{ fontSize: 13, fontWeight: 700 }}><span className="muted">Total</span><span className="num">{money(multiTotal)}</span></div>}
-              </div>
-            )}
           </>
         )}
 

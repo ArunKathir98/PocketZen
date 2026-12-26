@@ -64,7 +64,7 @@ const sortNewest = (a, b) => (a.date === b.date ? (b.time || '').localeCompare(a
 const catIdOf = (t, categories) => (categories.some((c) => c.id === t.categoryId) ? t.categoryId : NONE_ID)
 const inAccount = (t, sel) => !sel.accountId || t.accountId === sel.accountId || t.toAccountId === sel.accountId
 const accountNote = (data, sel) => (sel.accountId ? ` · Account: ${data.accounts.find((a) => a.id === sel.accountId)?.name || '—'}` : '')
-const keepCategory = (t, ids, categories) => !ids || ids.includes(catIdOf(t, categories))
+const keepCategory = (t, ids, categories) => !ids || ids.includes(catIdOf(t, categories)) || (t.extraCategoryIds || []).some((x) => ids.includes(x))
 
 function categoryFilterText(ids, categories) {
   if (!ids) return 'All categories'
@@ -87,7 +87,7 @@ function recordsSection(kind, data, sel) {
     { key: 'note', label: 'Note', type: 'text' },
     { key: 'amount', label: 'Amount', type: 'money' },
   ]
-  const rows = txs.map((t) => [t.date, t.time || '', isTr ? accName(t.accountId) : catName(t.categoryId), isTr ? accName(t.toAccountId) : accName(t.accountId), t.note || '', t.amount])
+  const rows = txs.map((t) => [t.date, t.time || '', isTr ? accName(t.accountId) : [t.categoryId, ...(t.extraCategoryIds || [])].map(catName).join(', '), isTr ? accName(t.toAccountId) : accName(t.accountId), t.note || '', t.amount])
   const total = round2(txs.reduce((s, t) => s + t.amount, 0))
   const title = { expense: 'Expenses', income: 'Income', transfer: 'Transfers' }[kind]
   return {

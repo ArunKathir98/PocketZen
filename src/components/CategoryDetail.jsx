@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useApp } from '../lib/store'
-import { groupByDay, inRange, periodLabel, periodRange, shiftCursor } from '../lib/calc'
+import { txCategoryIds, groupByDay, inRange, periodLabel, periodRange, shiftCursor } from '../lib/calc'
 import { fmtDay, fmtTime, money, round2 } from '../lib/util'
 import AddSheet from './AddSheet'
 import { Modal } from './ui'
@@ -18,7 +18,7 @@ export default function CategoryDetail({ category, onClose }) {
   const isExp = category.type === 'expense'
   const range = useMemo(() => (mode === 'all' ? null : periodRange(mode, cursor)), [mode, cursor])
   const txs = useMemo(
-    () => data.transactions.filter((t) => t.categoryId === category.id && t.type === category.type && (!range || inRange(t, range))),
+    () => data.transactions.filter((t) => txCategoryIds(t).includes(category.id) && t.type === category.type && (!range || inRange(t, range))),
     [data.transactions, category, range],
   )
   const total = round2(txs.reduce((s, t) => s + t.amount, 0))

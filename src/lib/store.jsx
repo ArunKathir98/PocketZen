@@ -347,11 +347,6 @@ export function AppProvider({ children }) {
         commit((d) => ({ ...d, [coll]: d[coll].map((x) => (x.id === id ? { ...x, ...patch } : x)) })),
       remove: (coll, id) => commit((d) => ({ ...d, [coll]: d[coll].filter((x) => x.id !== id) })),
       /** Several records in ONE change (one save, one sync). */
-      addMany: (coll, items) => {
-        const full = items.map((item) => ({ id: uid(), ...item }))
-        commit((d) => ({ ...d, [coll]: [...d[coll], ...full] }))
-        return full
-      },
       removeMany: (coll, ids) => {
         const drop = new Set(ids)
         commit((d) => ({ ...d, [coll]: d[coll].filter((x) => !drop.has(x.id)) }))

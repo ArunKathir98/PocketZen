@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowDownLeft, ArrowUpRight, Check, CheckSquare, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { useApp } from '../lib/store'
-import { groupByDay, inRange, periodLabel, periodRange, shiftCursor, summarize } from '../lib/calc'
+import { txCategoryIds, groupByDay, inRange, periodLabel, periodRange, shiftCursor, summarize } from '../lib/calc'
 import { fmtDay, fmtTime, money, toDateStr } from '../lib/util'
 import AddSheet from '../components/AddSheet'
 import { ExportButton } from '../components/ExportModal'
@@ -38,9 +38,11 @@ export default function Records() {
   const groupsByCat = useMemo(() => {
     const m = new Map()
     for (const t of txs) {
-      const key = t.type === 'transfer' ? '__transfer' : cat(t.categoryId) ? t.categoryId : '__none'
-      if (!m.has(key)) m.set(key, [])
-      m.get(key).push(t.id)
+      const keys = t.type === 'transfer' ? ['__transfer'] : txCategoryIds(t).filter((id) => cat(id))
+      for (const key of keys.length ? keys : ['__none']) {
+        if (!m.has(key)) m.set(key, [])
+        m.get(key).push(t.id)
+      }
     }
     return [...m.entries()].map(([key, ids]) => {
       const c = cat(key)
@@ -144,7 +146,7 @@ This cannot be undone.`, confirmText: `Delete ${chosen.length}`, danger: true })
                 {g.items.map((t) => {
                   const c = cat(t.categoryId)
                   const isTr = t.type === 'transfer'
-                  const title = isTr ? 'Transfer' : c?.name || 'Uncategorized'
+                  const title = isTr ? 'Transfer' : txCategoryIds(t).map((id) => cat(id)?.name).filter(Boolean).join(' + ') || 'Uncategorized'
                   const sub = isTr
                     ? `${acc(t.accountId)?.name || '—'} → ${acc(t.toAccountId)?.name || '—'}`
                     : acc(t.accountId)?.name || 'Deleted account'

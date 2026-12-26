@@ -9,7 +9,7 @@ Live app: https://pocketzen.arunkumar98kak.workers.dev/ · Version 1.0
 
 | Page | |
 |---|---|
-| **Records** | Income, expenses and transfers; daily / weekly / monthly views; per-category history. Add several categories in one go (one record each, own amount); select many records (or a whole category) and delete them together. Phone Back button closes sheets, then returns to Records; from Records it asks to press Back again before leaving |
+| **Records** | Income, expenses and transfers; daily / weekly / monthly views; per-category history. Tag one record with several categories (e.g. Shopping + Grocery, one amount; it appears under each category); select many records (or a whole category) and delete them together. Phone Back button closes sheets, then returns to Records; from Records it asks to press Back again before leaving |
 | **Analysis** | Charts of where money goes: category donut, day/month bars, vs last period, averages. Optional page for Google users (Profile → Pages); always on without an account |
 | **Categories** | Add, edit, remove; tap one to see all its transactions |
 | **Accounts** | Banks, wallets, cash, investments, with live balances. Tap one to see every expense, income and transfer of that account (period filter, money in/out, edit entries, export just that account) |

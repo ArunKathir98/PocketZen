@@ -49,6 +49,9 @@ export function periodLabel(mode, cursor) {
   return cursor.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
 }
 
+/** All categories a record is tagged with: the main one first, then any extras (e.g. Shopping + Grocery). */
+export const txCategoryIds = (t) => [t.categoryId, ...(t.extraCategoryIds || [])].filter(Boolean)
+
 export const inRange = (t, { from, to }) => t.date >= from && t.date <= to
 
 export function summarize(txs) {

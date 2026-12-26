@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { useApp } from '../lib/store'
+import { txCategoryIds } from '../lib/calc'
 import { COLORS, EMOJIS } from '../lib/defaults'
 import { Empty, Modal } from '../components/ui'
 import { useDialog } from '../components/dialog'
@@ -16,7 +17,7 @@ export default function Categories() {
   const list = data.categories.filter((c) => c.type === type)
 
   const del = async (c) => {
-    const used = data.transactions.filter((t) => t.categoryId === c.id).length
+    const used = data.transactions.filter((t) => txCategoryIds(t).includes(c.id)).length
     const ok = await confirm({
       title: `Delete "${c.name}"?`,
       message: used ? `${used} record${used > 1 ? 's use' : ' uses'} this category. They'll show as Uncategorized.` : 'This category will be removed.',
@@ -50,7 +51,7 @@ export default function Categories() {
               <div className="item" key={c.id}>
                 <button className="main-btn" onClick={() => setView(c)} aria-label={`${c.name} details`}>
                   <span className="ico" style={{ background: `${c.color}26` }}>{c.icon}</span>
-                  <span className="main"><div className="t">{c.name}</div><div className="s">{data.transactions.filter((t) => t.categoryId === c.id).length} records · tap to view</div></span>
+                  <span className="main"><div className="t">{c.name}</div><div className="s">{data.transactions.filter((t) => txCategoryIds(t).includes(c.id)).length} records · tap to view</div></span>
                 </button>
                 <button className="icon-btn" aria-label={`Edit ${c.name}`} onClick={() => setEdit(c)}><Pencil size={17} /></button>
                 <button className="icon-btn danger" aria-label={`Delete ${c.name}`} onClick={() => del(c)}><Trash2 size={17} /></button>

@@ -30,7 +30,7 @@ export function captureOpenTarget() {
     const t = url.searchParams.get('open')
     if (t) {
       url.searchParams.delete('open') // keep any other parameter (e.g. ?view=…) for its own handler
-      window.history.replaceState(null, '', url.pathname + url.search)
+      window.history.replaceState(window.history.state, '', url.pathname + url.search)
       setOpenTarget(t)
     }
   } catch { /* ignore */ }

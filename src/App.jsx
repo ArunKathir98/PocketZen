@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { pushLayer, setBaseHandler } from './lib/backStack'
 import { BellRing, ChartPie, CircleUserRound, Ellipsis, HandCoins, Handshake, Landmark, LayoutGrid, ListChecks, PiggyBank, Users, X } from 'lucide-react'
 import { useApp } from './lib/store'
 import { checkDue } from './lib/reminders'
@@ -50,6 +51,7 @@ export default function App() {
   const [moreOpen, setMoreOpen] = useState(false)
   const [quickAdd, setQuickAdd] = useState(false)
   const [openVer, setOpenVer] = useState(0)
+  const navRef = useRef({})
   const tabs = TABS.filter((t) => (isLocal ? LITE_TABS.has(t[0]) : !t[4] || data.settings[t[4]]))
 
   useEffect(() => localStorage.setItem('pz:tab', tab), [tab])
@@ -90,6 +92,19 @@ export default function App() {
       document.removeEventListener('visibilitychange', onVis)
     }
   }, [session, locked, isLocal, data])
+
+  // Back button: the More menu closes first, any other page goes back to Records, Records is the root.
+  navRef.current = { moreOpen, tab }
+  useEffect(() => {
+    setBaseHandler(() => {
+      const n = navRef.current
+      if (n.tab === 'records') return false
+      setTab('records'); setMoreOpen(false)
+      return true
+    })
+    return () => setBaseHandler(() => false)
+  }, [])
+  useEffect(() => (moreOpen ? pushLayer(() => setMoreOpen(false)) : undefined), [moreOpen])
 
   if (!ready) return <div className="auth"><Logo className="logo-lg" /></div>
   if (session && locked) return <><div className="ambient" /><PinLock /></>

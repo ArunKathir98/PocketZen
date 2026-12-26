@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { AlertTriangle, Info } from 'lucide-react'
+import { pushLayer } from '../lib/backStack'
 
 const Ctx = createContext(null)
 
@@ -52,7 +53,8 @@ export function DialogProvider({ children }) {
       }
     }
     document.addEventListener('keydown', onKey, true)
-    return () => document.removeEventListener('keydown', onKey, true)
+    const unlayer = pushLayer(() => close(null))
+    return () => { unlayer(); document.removeEventListener('keydown', onKey, true) }
   }, [dlg, close])
 
   const danger = dlg?.danger

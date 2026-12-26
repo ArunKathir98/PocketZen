@@ -365,3 +365,15 @@ img, svg { -webkit-user-drag: none; user-drag: none; }
 .more-item .mi { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: color-mix(in srgb, var(--g2) 18%, var(--surface)); color: var(--brand); }
 .more-item.on { border-color: var(--g3); }
 .more-item:active { transform: scale(.97); }
+
+/* date + time always share one line, even on a phone */
+.dt-row { display: grid; grid-template-columns: 1.25fr 1fr; gap: 10px; }
+.dt-row .input { padding-left: 10px; padding-right: 8px; }
+
+/* Records: selecting several records */
+.selbar { position: sticky; top: 8px; z-index: 6; }
+.chk { width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--line); display: grid; place-items: center; flex: none; color: var(--brand-ink); background: var(--surface); }
+.chk.on { background: var(--grad); border-color: transparent; }
+.item[aria-pressed='true'] { background: color-mix(in srgb, var(--g2) 12%, var(--surface)); }
+
+.back-hint { position: fixed; left: 50%; bottom: calc(var(--safe-b, 0px) + 96px); transform: translateX(-50%); z-index: 200; background: rgba(20,24,40,.92); color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,.3); pointer-events: none; }

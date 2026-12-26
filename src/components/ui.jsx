@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { onExitHint, pushLayer } from '../lib/backStack'
 import { X } from 'lucide-react'
 import logo from '../assets/logo.png'
 
@@ -16,7 +17,9 @@ export function Modal({ title, onClose, children, footer }) {
     const onKey = (e) => e.key === 'Escape' && openModals[openModals.length - 1] === id && closeRef.current()
     document.addEventListener('keydown', onKey)
     document.body.style.overflow = 'hidden'
+    const unlayer = pushLayer(() => closeRef.current())
     return () => {
+      unlayer()
       document.removeEventListener('keydown', onKey)
       openModals.splice(openModals.indexOf(id), 1)
       if (!openModals.length) document.body.style.overflow = ''
@@ -35,6 +38,17 @@ export function Modal({ title, onClose, children, footer }) {
       </div>
     </div>
   )
+}
+
+/** "Press back again to exit" toast, shown when Back is pressed on the Records page. */
+export function BackHint() {
+  const [on, setOn] = useState(false)
+  useEffect(() => {
+    let t
+    const off = onExitHint(() => { setOn(true); clearTimeout(t); t = setTimeout(() => setOn(false), 2400) })
+    return () => { off(); clearTimeout(t) }
+  }, [])
+  return on ? <div className="back-hint" role="status">Press back again to exit</div> : null
 }
 
 export const Toggle = ({ on, onChange, label }) => (

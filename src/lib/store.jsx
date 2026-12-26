@@ -346,6 +346,16 @@ export function AppProvider({ children }) {
       update: (coll, id, patch) =>
         commit((d) => ({ ...d, [coll]: d[coll].map((x) => (x.id === id ? { ...x, ...patch } : x)) })),
       remove: (coll, id) => commit((d) => ({ ...d, [coll]: d[coll].filter((x) => x.id !== id) })),
+      /** Several records in ONE change (one save, one sync). */
+      addMany: (coll, items) => {
+        const full = items.map((item) => ({ id: uid(), ...item }))
+        commit((d) => ({ ...d, [coll]: [...d[coll], ...full] }))
+        return full
+      },
+      removeMany: (coll, ids) => {
+        const drop = new Set(ids)
+        commit((d) => ({ ...d, [coll]: d[coll].filter((x) => !drop.has(x.id)) }))
+      },
       setSettings: (patch) => commit((d) => ({ ...d, settings: { ...d.settings, ...patch } })),
       setPin: (record) => commit((d) => ({ ...d, pin: record })),
       replaceAll: (next) => commit((d) => ({ ...normalize(next), settings: { ...normalize(next).settings, lastBackupAt: d.settings.lastBackupAt }, pin: d.pin })),

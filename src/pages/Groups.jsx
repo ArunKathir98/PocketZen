@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Eye, Plus, UserPlus } from 'lucide-react'
 import { useApp } from '../lib/store'
+import { pushLayer } from '../lib/backStack'
 import { CURRENCIES } from '../lib/defaults'
 import { uid } from '../lib/util'
 import { idbGet, idbSet } from '../lib/idb'
@@ -52,6 +53,7 @@ export default function Groups() {
 
   const groups = data.groups.filter((g) => g.role)
   const open = groups.find((g) => g.id === openId)
+  useEffect(() => (open ? pushLayer(() => setOpenId(null)) : undefined), [!!open]) // phone Back: group → list
   if (open) return <GroupView entry={open} onBack={() => setOpenId(null)} />
 
   return (

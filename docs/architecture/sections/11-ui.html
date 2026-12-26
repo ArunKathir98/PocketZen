@@ -22,6 +22,7 @@
 <p>The same <code>tabs</code> array renders both navigations, so they can never disagree. The bar is computed in <code>App.jsx</code>: <code>crowded = tabs.length &gt; 5</code>; <code>barTabs</code> = first three non-Profile pages, <code>moreTabs</code> = the rest. The desktop sidebar always lists every page.</p>
 
 <h2>11.3 Modals and dialogs</h2>
+<p><b>Back button.</b> <code>lib/backStack.js</code> keeps one guard history entry above the app. On <code>popstate</code> it closes the top registered layer (dialog, <code>Modal</code>, open group, select mode, More menu); otherwise <code>App</code>'s base handler returns to Records; on Records it shows &ldquo;Press back again to exit&rdquo; and a second press within 2.5 s leaves.</p>
 <ul>
   <li><b><code>Modal</code></b> (<code>ui.jsx</code>): bottom sheet on phones, centred card on desktop. A module-level <i>stack</i> ensures that when several modals are open (person → loan → payment form) only the topmost reacts to
       Escape, and body scrolling stays locked until the last one closes. The callback is kept in a ref so the effect registers once and ordering never gets scrambled by re-renders.</li>

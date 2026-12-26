@@ -7,7 +7,7 @@ export function capturePendingJoin() {
     const p = q.get('view') || q.get('join')
     if (p) {
       localStorage.setItem(KEY, p)
-      window.history.replaceState(null, '', window.location.pathname)
+      window.history.replaceState(window.history.state, '', window.location.pathname)
     }
   } catch { /* ignore */ }
 }
